@@ -20,6 +20,7 @@ jobs:
       - run: flutter build apk --debug
       - run: ./gradlew :app:testDebugUnitTest
         working-directory: android
+      - run: node --test admin/server.test.mjs
 
   # Compiles the Swift code and both extensions without signing.
   ios:

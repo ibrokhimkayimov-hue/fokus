@@ -21,6 +21,12 @@ server {
     add_header Referrer-Policy no-referrer always;
     add_header Strict-Transport-Security "max-age=31536000" always;
 
+    # Admin panel, admin/server.mjs. The headers above apply to it too.
+    location ~ ^/admin(/|$) {
+        proxy_pass http://127.0.0.1:3260;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_read_timeout 90s;
+    }
     location / {
         try_files $uri $uri.html $uri/ =404;
     }

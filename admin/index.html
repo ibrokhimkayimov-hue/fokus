@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>FOKUS boshqaruv paneli</title>
+<link rel="icon" href="/img/icon.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<main id="signin" hidden>
+  <form id="signinForm">
+    <img src="/img/wordmark.png" alt="FOKUS">
+    <h1>Boshqaruv paneli</h1>
+    <label>Login <input name="login" autocomplete="username" autocapitalize="none" required></label>
+    <label>Parol <input name="password" type="password" autocomplete="current-password" required></label>
+    <p class="error" id="signinError" role="alert"></p>
+    <button class="main">Kirish</button>
+  </form>
+</main>
+
+<div id="panel" hidden>
+  <header class="bar">
+    <img src="/img/wordmark.png" alt="FOKUS">
+    <span class="grow"></span>
+    <button id="refresh">Yangilash</button>
+    <button id="signout">Chiqish</button>
+  </header>
+  <main>
+    <h1>Foydalanuvchilar</h1>
+    <dl id="numbers"></dl>
+    <section class="chart" aria-labelledby="chartTitle">
+      <h2 id="chartTitle">Oxirgi 30 kunda ochilgan hisoblar</h2>
+      <div id="days"></div>
+      <p class="ends"><span id="firstDay"></span><span>bugun</span></p>
+    </section>
+    <div class="tools">
+      <input id="search" type="search" placeholder="Email, ism yoki ID" aria-label="Qidirish">
+      <select id="filter" aria-label="Saralash">
+        <option value="all">Hammasi</option>
+        <option value="active">7 kunda faol</option>
+        <option value="new">7 kunda qo‘shilgan</option>
+        <option value="blocked">Bloklangan</option>
+      </select>
+      <button id="export">CSV yuklab olish</button>
+    </div>
+    <p id="status" role="status"></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Foydalanuvchi</th><th>Kirish usuli</th><th>Ochilgan</th><th>Oxirgi faollik</th><th><span class="hide">Amallar</span></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <button id="more" hidden>Yana ko‘rsatish</button>
+    <p class="note">Tushum va obunalar do‘konlarning o‘zida:
+      <a href="https://play.google.com/console" rel="noreferrer">Play Console</a>,
+      <a href="https://appstoreconnect.apple.com" rel="noreferrer">App Store Connect</a>.
+      Hisobsiz foydalanadiganlar bu yerda ko‘rinmaydi.</p>
+  </main>
+</div>
+
+<dialog id="ask">
+  <h2 id="askTitle"></h2>
+  <p id="askText"></p>
+  <div class="buttons"><button id="askNo">Bekor qilish</button><button id="askYes"></button></div>
+</dialog>
+<script src="/admin/app.js" type="module"></script>
+</body>
+</html>

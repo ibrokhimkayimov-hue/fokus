@@ -1,0 +1,26 @@
+# /etc/systemd/system/fokus-admin.service
+# /etc/fokus-admin/env: ADMIN_LOGIN and ADMIN_HASH. /etc/fokus-admin/firebase.json: the service account key.
+[Unit]
+Description=FOKUS admin panel
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/opt/fokus-admin
+ExecStart=/usr/bin/node server.mjs start
+EnvironmentFile=/etc/fokus-admin/env
+LoadCredential=firebase.json:/etc/fokus-admin/firebase.json
+Environment=FIREBASE_KEY=%d/firebase.json PORT=3260
+Restart=on-failure
+RestartSec=5
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target

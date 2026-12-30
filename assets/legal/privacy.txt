@@ -8,6 +8,7 @@ FOKUS’dan hisobsiz ham foydalanasiz. Bunda ismingiz, rejangiz, sozlamalaringiz
 Hisob Google (iPhone’da Apple ham) yoki email va parol orqali ochiladi. Bizda email manzilingiz, ismingiz (bo‘lsa) va hisob raqamingiz saqlanadi. Parolingizni biz ko‘rmaymiz: uni Google’ning Firebase Authentication xizmati shifrlangan ko‘rinishda tekshiradi.
 Telefon almashganda yo‘qolmasligi uchun hisobingizda quyidagilar ham saqlanadi: ilovaga yozgan ismingiz, rejangiz, sozlamalaringiz, fokus tarixingiz, bloklash uchun tanlagan ilovalaringiz va limitlaringiz ro‘yxati.
 Bu ma’lumotlar Google Firebase serverlarida turadi, internet orqali shifrlangan holda uzatiladi va faqat shu ish uchun ishlatiladi. Ularni sotmaymiz, reklama uchun bermaymiz. Server qoidalariga ko‘ra ma’lumotingizni ilova orqali faqat o‘zingiz ochasiz.
+FOKUS ma’muri hisoblar ro‘yxatini boshqaradi: u email, ism, kirish usuli, hisob ochilgan va oxirgi faollik sanasini ko‘radi, hisobni bloklashi yoki o‘chirishi mumkin. Rejangiz, tarixingiz va ilovalaringiz ro‘yxati unga ko‘rsatilmaydi.
 
 3. Ilovalardan foydalanish ma’lumoti (Android)
 Ruxsat bersangiz, FOKUS qaysi ilova ochiqligini va unda o‘tgan vaqtni o‘qiydi. Bu faqat siz tanlagan ilovalarni yopish, kunlik limitni hisoblash va statistikani ko‘rsatish uchun kerak. Bu ma’lumot telefondan tashqariga yuborilmaydi, hisobingizda ham saqlanmaydi. Ruxsatni istalgan payt tizim sozlamalaridan olib tashlashingiz mumkin.
@@ -29,3 +30,6 @@ FOKUS’da reklama ham, kuzatuv yoki tahlil vositalari ham yo‘q.
 
 9. O‘chirish
 Hisobni ilovadan o‘chirasiz: Profil, Hisob, Hisobni o‘chirish. Hisob va undagi barcha ma’lumot darhol o‘chiriladi. Ilovani o‘chirsangiz, telefondagi FOKUS ma’lumotlari ham o‘chadi, hisobdagi nusxa esa qoladi.
+
+10. Aloqa
+Savol va so‘rovlar uchun: ibrokhim.kayimov@gmail.com
