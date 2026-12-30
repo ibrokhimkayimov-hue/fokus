@@ -1,0 +1,31 @@
+FOKUS maxfiylik siyosati
+Oxirgi yangilanish: 2026-yil 30-dekabr
+
+1. Hisobsiz foydalanish
+FOKUS’dan hisobsiz ham foydalanasiz. Bunda ismingiz, rejangiz, sozlamalaringiz va fokus tarixingiz faqat telefoningizda saqlanadi.
+
+2. Hisob ochsangiz
+Hisob Google (iPhone’da Apple ham) yoki email va parol orqali ochiladi. Bizda email manzilingiz, ismingiz (bo‘lsa) va hisob raqamingiz saqlanadi. Parolingizni biz ko‘rmaymiz: uni Google’ning Firebase Authentication xizmati shifrlangan ko‘rinishda tekshiradi.
+Telefon almashganda yo‘qolmasligi uchun hisobingizda quyidagilar ham saqlanadi: ilovaga yozgan ismingiz, rejangiz, sozlamalaringiz, fokus tarixingiz, bloklash uchun tanlagan ilovalaringiz va limitlaringiz ro‘yxati.
+Bu ma’lumotlar Google Firebase serverlarida turadi, internet orqali shifrlangan holda uzatiladi va faqat shu ish uchun ishlatiladi. Ularni sotmaymiz, reklama uchun bermaymiz. Server qoidalariga ko‘ra ma’lumotingizni ilova orqali faqat o‘zingiz ochasiz.
+
+3. Ilovalardan foydalanish ma’lumoti (Android)
+Ruxsat bersangiz, FOKUS qaysi ilova ochiqligini va unda o‘tgan vaqtni o‘qiydi. Bu faqat siz tanlagan ilovalarni yopish, kunlik limitni hisoblash va statistikani ko‘rsatish uchun kerak. Bu ma’lumot telefondan tashqariga yuborilmaydi, hisobingizda ham saqlanmaydi. Ruxsatni istalgan payt tizim sozlamalaridan olib tashlashingiz mumkin.
+
+4. Boshqa ilovalar ustida ko‘rsatish (Android)
+Bu ruxsat faqat yopilgan ilova ustida FOKUS oynasini chiqarish uchun ishlatiladi. FOKUS boshqa ilovalarning ichidagi matn yoki rasmlarni o‘qimaydi.
+
+5. Ekran vaqti (iOS)
+iPhone’da bloklash Apple’ning Screen Time tizimi orqali ishlaydi. Apple tanlagan ilovalaringiz nomini FOKUS’ga bildirmaydi.
+
+6. To‘lovlar
+Obuna Google Play yoki App Store orqali to‘lanadi. Karta ma’lumotlaringizni FOKUS ko‘rmaydi.
+
+7. Zaxira nusxa
+Zaxira faylini faqat siz yaratasiz va qayerda saqlashni o‘zingiz tanlaysiz. Android tizimi ilova ma’lumotini Google hisobingizga zaxiralashi mumkin; buni telefon sozlamalaridan o‘chirasiz.
+
+8. Reklama va tahlil
+FOKUS’da reklama ham, kuzatuv yoki tahlil vositalari ham yo‘q.
+
+9. O‘chirish
+Hisobni ilovadan o‘chirasiz: Profil, Hisob, Hisobni o‘chirish. Hisob va undagi barcha ma’lumot darhol o‘chiriladi. Ilovani o‘chirsangiz, telefondagi FOKUS ma’lumotlari ham o‘chadi, hisobdagi nusxa esa qoladi.

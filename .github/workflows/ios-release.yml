@@ -1,0 +1,222 @@
+name: iOS release (App Store)
+
+# Builds the signed iOS app on a GitHub macOS runner — no Mac needed — and
+# uploads it to App Store Connect, where it shows up in TestFlight and can be
+# submitted for review. One-time setup (certificate, profile, secrets):
+# docs/STORE.md → "App Store".
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to App Store Connect (off = only build the .ipa)
+        type: boolean
+        default: true
+
+concurrency:
+  group: ios-release
+  cancel-in-progress: false
+
+jobs:
+  ios:
+    name: Build, sign and upload
+    # Xcode 27 (iOS 27 SDK): the app resizes to iPhone Duo's inner and cover
+    # displays. GitHub's Xcode 27 image (arm64, preview).
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      BUNDLE_ID: uz.fokus.app
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+      CERT_P12: ${{ secrets.IOS_DIST_CERT_P12 }}
+      CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+      PROFILE: ${{ secrets.IOS_PROVISIONING_PROFILE }}
+      # Every profile needs Family Controls + App Group group.uz.fokus.app. See docs/STORE.md.
+      MONITOR_PROFILE: ${{ secrets.IOS_MONITOR_PROVISIONING_PROFILE }}
+      SHIELD_PROFILE: ${{ secrets.IOS_SHIELD_PROVISIONING_PROFILE }}
+    steps:
+      - name: Check secrets
+        run: |
+          missing=0
+          # The profiles come from App Store Connect (PROFILE is only a fallback).
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 CERT_P12 CERT_PASSWORD; do
+            if [ -z "${!name}" ]; then echo "::error::Secret for $name is not set — see docs/STORE.md"; missing=1; fi
+          done
+          exit $missing
+
+      - uses: actions/checkout@v4
+
+      # App Store Connect only accepts builds made with a released (GM) Xcode:
+      # beta versions are rejected by App Review.
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '27.0'
+
+      # 3.47 is the first Flutter release that supports Xcode 27 / iOS 27.
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.6
+          cache: true
+
+      - name: Signing certificate (temporary keychain)
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+          echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/dist.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/dist.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/dist.p12"
+          security find-identity -v -p codesigning "$KEYCHAIN"
+
+      # Active App Store profiles of the app and both extensions, straight from
+      # App Store Connect; any it can't find come from the secrets below.
+      - name: Download provisioning profiles
+        run: |
+          ruby ios/scripts/fetch_profiles.rb || echo "::warning::Could not fetch profiles from App Store Connect; using the secrets"
+          fallback() { # $1 = file name, $2 = base64 secret
+            if [ ! -s "$RUNNER_TEMP/$1.mobileprovision" ] && [ -n "$2" ]; then
+              echo "$2" | base64 --decode > "$RUNNER_TEMP/$1.mobileprovision"
+              echo "$1: from the secret"
+            fi
+          }
+          fallback app "$PROFILE"
+          fallback monitor "$MONITOR_PROFILE"
+          fallback shield "$SHIELD_PROFILE"
+          if [ ! -s "$RUNNER_TEMP/app.mobileprovision" ]; then
+            echo "::error::No App Store profile for $BUNDLE_ID — see docs/STORE.md"
+            exit 1
+          fi
+
+      - name: Provisioning profile
+        run: |
+          security cms -D -i "$RUNNER_TEMP/app.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+          UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile.plist")
+          NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile.plist")
+          TEAM=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' "$RUNNER_TEMP/profile.plist")
+          # Xcode 16+ reads the first folder, older versions the second.
+          for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" \
+                     "$HOME/Library/MobileDevice/Provisioning Profiles"; do
+            mkdir -p "$dir" && cp "$RUNNER_TEMP/app.mobileprovision" "$dir/$UUID.mobileprovision"
+          done
+          echo "PROFILE_NAME=$NAME" >> "$GITHUB_ENV"
+          echo "TEAM_ID=$TEAM" >> "$GITHUB_ENV"
+          echo "Profile \"$NAME\" ($UUID), team $TEAM"
+
+      - name: Screen Time extensions
+        run: |
+          if [ ! -s "$RUNNER_TEMP/monitor.mobileprovision" ] || [ ! -s "$RUNNER_TEMP/shield.mobileprovision" ]; then
+            echo "::error::Screen Time extension profiles are missing (Apple must grant Family Controls first)"
+            exit 1
+          fi
+          install_profile() { # $1 = file name, $2 = env name for its profile name
+            security cms -D -i "$RUNNER_TEMP/$1.mobileprovision" > "$RUNNER_TEMP/$1.plist"
+            UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/$1.plist")
+            NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/$1.plist")
+            for dir in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles" \
+                       "$HOME/Library/MobileDevice/Provisioning Profiles"; do
+              mkdir -p "$dir" && cp "$RUNNER_TEMP/$1.mobileprovision" "$dir/$UUID.mobileprovision"
+            done
+            echo "$2=$NAME" >> "$GITHUB_ENV"
+            rm "$RUNNER_TEMP/$1.mobileprovision" "$RUNNER_TEMP/$1.plist"
+          }
+          install_profile monitor MONITOR_PROFILE_NAME
+          install_profile shield SHIELD_PROFILE_NAME
+          gem list -i xcodeproj > /dev/null || gem install xcodeproj
+          ruby ios/scripts/setup_ios.rb
+
+      - name: Version
+        run: |
+          version=$(sed -nE 's/^version:[[:space:]]*([^[:space:]]+).*/\1/p' pubspec.yaml)
+          # Every upload needs a new build number: pubspec's number + the run number.
+          echo "BUILD_NAME=${version%%+*}" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=${version##*+}.${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+          echo "Version ${version%%+*} (${version##*+}.${GITHUB_RUN_NUMBER})"
+
+      - run: flutter pub get
+
+      # The repo keeps automatic signing for local Xcode use; only the CI copy
+      # of the Runner target is switched to the distribution certificate.
+      - name: Manual signing for the Runner target
+        run: |
+          ruby -e '
+            require "xcodeproj"
+            project = Xcodeproj::Project.open("ios/Runner.xcodeproj")
+            profiles = {
+              "Runner" => ENV["PROFILE_NAME"],
+              "ActivityMonitor" => ENV["MONITOR_PROFILE_NAME"],
+              "ShieldConfiguration" => ENV["SHIELD_PROFILE_NAME"],
+            }
+            project.targets.each do |target|
+              profile = profiles[target.name]
+              next if profile.nil? || profile.empty?
+              target.build_configurations.each do |c|
+                next unless c.name == "Release"
+                s = c.build_settings
+                s["CODE_SIGN_STYLE"] = "Manual"
+                s["DEVELOPMENT_TEAM"] = ENV["TEAM_ID"]
+                s["CODE_SIGN_IDENTITY"] = "Apple Distribution"
+                s["CODE_SIGN_IDENTITY[sdk=iphoneos*]"] = "Apple Distribution"
+                s["PROVISIONING_PROFILE_SPECIFIER"] = profile
+              end
+            end
+            project.save
+          '
+
+      - name: Export options
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>export</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string>
+              ${MONITOR_PROFILE_NAME:+<key>${BUNDLE_ID}.ActivityMonitor</key><string>${MONITOR_PROFILE_NAME}</string>}
+              ${SHIELD_PROFILE_NAME:+<key>${BUNDLE_ID}.ShieldConfiguration</key><string>${SHIELD_PROFILE_NAME}</string>}
+            </dict>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict>
+          </plist>
+          EOF
+
+      - name: Build the .ipa
+        run: |
+          flutter build ipa --release \
+            --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER" \
+            --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
+          ls -l build/ios/ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fokus-ios-${{ env.BUILD_NAME }}-${{ env.BUILD_NUMBER }}
+          path: build/ios/ipa/*.ipa
+          retention-days: 14
+
+      - name: Upload to App Store Connect
+        if: ${{ inputs.upload }}
+        run: |
+          mkdir -p "$HOME/private_keys"
+          # fetch_profiles.rb already wrote a cleaned-up copy; the raw secret is the fallback.
+          [ -s "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8" ] || printf '%s\n' "$ASC_KEY_P8" > "$HOME/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          xcrun altool --upload-app --type ios --file build/ios/ipa/*.ipa \
+            --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "::notice::Uploaded $BUILD_NAME ($BUILD_NUMBER). It appears in App Store Connect → TestFlight after processing (5–30 min)."
+
+      - name: Clean up signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/signing.keychain-db" 2>/dev/null || true
+          rm -rf "$HOME/private_keys" "$RUNNER_TEMP/app.mobileprovision" "$RUNNER_TEMP/profile.plist"
