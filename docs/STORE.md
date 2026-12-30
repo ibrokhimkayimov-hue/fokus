@@ -28,7 +28,7 @@ Hammasi avtomatik yangilanadi. Narx do'konda belgilanadi. Ilova narxni do'kondan
 
 Eslatma: iOS'dagi "Foydalanish shartlari" havolasi Apple'ning standart kelishuviga olib boradi.
 
-**Holat (2026-12-30):** 1.0.0 ichki sinovda. Do'kon sahifasi (logo, banner, rasmlar, inglizcha va ruscha matn), kategoriya, aloqa va anketalarning bir qismi tayyor. Play do'kon sahifasida o'zbek tili yo'q. Qolgan: 1.0.1 AAB, Sign in details (sinov hisobi), shundan keyin Target audience (13+) va Data safety'ni saqlash, Content ratings (IARC shartlari), trader holati, foreground service videosi, do'kon sahifasidagi "AI asset declaration".
+**Holat (2026-12-30):** 1.0.1 ichki sinovda, sinovchilar ro'yxati hali bo'sh. Do'kon sahifasi (logo, banner, rasmlar, inglizcha va ruscha matn), kategoriya, aloqa va anketalarning bir qismi tayyor. Play do'kon sahifasida o'zbek tili yo'q. Qolgan: sinovchilarning Gmail manzillari, Sign in details (sinov hisobi), shundan keyin Target audience (13+) va Data safety'ni saqlash, Content ratings (IARC shartlari), trader holati, foreground service videosi, do'kon sahifasidagi "AI asset declaration".
 
 Matnlar: `store/listing.md`. Rasmlar: `python tool/make_store.py`.
 
