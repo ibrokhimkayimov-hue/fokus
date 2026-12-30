@@ -7,6 +7,7 @@ import '../core/stats.dart';
 import '../ui/palette.dart';
 import '../ui/scenes.dart';
 import '../ui/widgets.dart';
+import 'paywall.dart';
 
 /// The running session, then the congratulation. Always dark: it is meant to calm.
 class FocusScreen extends StatefulWidget {
@@ -130,6 +131,12 @@ class _FocusScreenState extends State<FocusScreen> {
     );
   }
 
+  /// After the first completed session and then every fifth: often enough to be seen, not to annoy.
+  bool _worthAsking(AppState app) {
+    final done = app.data.history.where((r) => r.completed).length;
+    return done == 1 || (done > 0 && done % 5 == 0);
+  }
+
   Widget _done(AppState app) {
     final record = _completed;
     if (record == null) return const SizedBox.shrink();
@@ -149,6 +156,13 @@ class _FocusScreenState extends State<FocusScreen> {
           t('streakNow', {'n': currentStreak(app.data.history, DateTime.now())}),
           style: const TextStyle(fontSize: 16, color: mint, fontWeight: FontWeight.w600),
         ),
+        if (!app.pro && _worthAsking(app)) ...[
+          const SizedBox(height: 24),
+          Panel(
+            onTap: () => openPaywall(context),
+            child: Line(title: t('nudgeTitle'), subtitle: t('nudgeBody'), trailing: const ProBadge()),
+          ),
+        ],
         const SizedBox(height: 32),
         BigButton(t('close'), light: true, onPressed: () => Navigator.pop(context)),
       ],

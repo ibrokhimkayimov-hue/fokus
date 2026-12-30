@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_state.dart';
-import '../core/billing.dart';
 import '../core/blocker.dart';
 import '../core/i18n.dart';
 import '../core/stats.dart';
@@ -26,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
   static Future<void> _manage(BuildContext context) => guarded(context, () async {
     final url = isIos
         ? Uri.parse('https://apps.apple.com/account/subscriptions')
-        : Uri.https('play.google.com', '/store/account/subscriptions', {'package': 'uz.fokus.app', 'sku': monthlyId});
+        : Uri.https('play.google.com', '/store/account/subscriptions', {'package': 'uz.fokus.app'});
     await launchUrl(url, mode: LaunchMode.externalApplication);
   });
 

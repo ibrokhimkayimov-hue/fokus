@@ -8,7 +8,27 @@ import 'blocker.dart';
 
 const monthlyId = 'fokus_pro_monthly';
 const yearlyId = 'fokus_pro_yearly';
-const _ids = {monthlyId, yearlyId};
+
+/// Every plan and its length in months, in the order the PRO page shows them.
+const planMonths = {yearlyId: 12, 'fokus_pro_6months': 6, 'fokus_pro_3months': 3, monthlyId: 1};
+final _ids = planMonths.keys.toSet();
+
+/// How much cheaper [plan] is than paying for the same time monthly, in whole percent; null when it is not.
+int? savingPercent(ProductDetails plan, ProductDetails? monthly) {
+  if (monthly == null || monthly.rawPrice <= 0 || monthly.currencyCode != plan.currencyCode) return null;
+  final percent = ((1 - plan.rawPrice / (monthly.rawPrice * planMonths[plan.id]!)) * 100).floor();
+  return percent > 0 ? percent : null;
+}
+
+/// [plan]'s price split into [parts], in its own currency: `16 583 soʻm`, `1.25 $`.
+String priceShare(ProductDetails plan, double parts) {
+  final share = plan.rawPrice / parts;
+  // Cents mean nothing in currencies counted in thousands.
+  final digits = plan.rawPrice >= 1000
+      ? share.round().toString().replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => '\u00A0')
+      : share.toStringAsFixed(2);
+  return '$digits\u00A0${plan.currencySymbol}';
+}
 
 /// FOKUS PRO through Google Play Billing and StoreKit.
 ///
@@ -60,7 +80,7 @@ class Billing {
     }
   }
 
-  /// The two plans with the store's own localized prices; empty when the store has none.
+  /// The plans with the store's own localized prices; empty when the store has none.
   Future<Map<String, ProductDetails>> products() async {
     try {
       if (!await _store.isAvailable().timeout(_patience)) return const {};

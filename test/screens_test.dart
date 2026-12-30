@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fokus/core/app_state.dart';
+import 'package:fokus/core/billing.dart';
 import 'package:fokus/core/i18n.dart';
 import 'package:fokus/core/models.dart';
 import 'package:fokus/main.dart';
@@ -11,6 +12,7 @@ import 'package:fokus/screens/paywall.dart';
 import 'package:fokus/screens/permissions.dart';
 import 'package:fokus/screens/plan.dart';
 import 'package:fokus/screens/settings.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_native.dart';
@@ -47,6 +49,44 @@ void main() {
     ],
     history: [FocusRecord(startedAt: DateTime.now().millisecondsSinceEpoch, ms: 3600000, goal: 'study', completed: true)],
   );
+
+  ProductDetails plan(String id, double price) =>
+      ProductDetails(id: id, title: id, description: '', price: '${price.round()} soʻm', rawPrice: price, currencyCode: 'UZS', currencySymbol: 'soʻm');
+  final plans = {
+    for (final p in [plan(monthlyId, 29000), plan('fokus_pro_3months', 60000), plan('fokus_pro_6months', 119000), plan(yearlyId, 199000)]) p.id: p,
+  };
+
+  test('plan prices', () {
+    final monthly = plans[monthlyId]!;
+    expect([for (final id in planMonths.keys) savingPercent(plans[id]!, monthly)], [42, 31, 31, null]);
+    expect(savingPercent(plans[yearlyId]!, null), isNull);
+    expect(priceShare(plans[yearlyId]!, 12), '16\u00A0583\u00A0soʻm');
+    final dollars = ProductDetails(id: yearlyId, title: '', description: '', price: r'$15', rawPrice: 15, currencyCode: 'USD', currencySymbol: r'$');
+    expect(priceShare(dollars, 12), '1.25\u00A0\$');
+    expect(savingPercent(dollars, monthly), isNull);
+  });
+
+  testWidgets('the yearly plan is chosen first, another can be picked', (tester) async {
+    for (final (lang, text) in const [('uz', 1.0), ('ru', 1.6), ('uz-Cyrl', 1.6), ('en', 1.0)]) {
+      await open(tester, sample(lang, 'dark'), size: const Size(360, 740), text: text);
+      final bought = <String>[];
+      tester.state<NavigatorState>(find.byType(Navigator).first).push(
+        MaterialPageRoute<void>(builder: (_) => Scaffold(body: SingleChildScrollView(child: PlanPicker(plans, onBuy: (p) => bought.add(p.id))))),
+      );
+      await tester.pumpAndSettle();
+      Future<void> buy() async {
+        await tester.ensureVisible(find.text(t('subscribe')));
+        await tester.tap(find.text(t('subscribe')));
+      }
+
+      await buy();
+      await tester.ensureVisible(find.text(t('monthly')));
+      await tester.tap(find.text(t('monthly')));
+      await tester.pumpAndSettle();
+      await buy();
+      expect(bought, [yearlyId, monthlyId]);
+    }
+  });
 
   // A layout overflow fails a widget test, so walking through is the check.
   for (final (lang, theme, size, text) in const [

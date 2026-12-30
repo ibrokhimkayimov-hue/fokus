@@ -6,10 +6,12 @@ Ilova identifikatori: `uz.fokus.app` (Android va iOS). Birinchi yuklashdan keyin
 
 | ID | Turi |
 |---|---|
-| `fokus_pro_monthly` | Oylik, avtomatik yangilanadi |
-| `fokus_pro_yearly` | Yillik, avtomatik yangilanadi |
+| `fokus_pro_monthly` | 1 oy, 29 000 so'm |
+| `fokus_pro_3months` | 3 oy, 60 000 so'm |
+| `fokus_pro_6months` | 6 oy, 119 000 so'm |
+| `fokus_pro_yearly` | 1 yil, 199 000 so'm |
 
-Narxni do'konda belgilaysiz. Ilova narxni do'kondan oladi, kodda narx yo'q.
+Hammasi avtomatik yangilanadi. Narx do'konda belgilanadi. Ilova narxni do'kondan oladi, kodda narx yo'q.
 
 ## 2. Google Play
 
@@ -28,7 +30,7 @@ Eslatma: iOS'dagi "Foydalanish shartlari" havolasi Apple'ning standart kelishuvi
 
 1. Apple Developer'da uchta App ID yarating: `uz.fokus.app`, `uz.fokus.app.ActivityMonitor`, `uz.fokus.app.ShieldConfiguration`. Har biriga **Family Controls** va **App Groups** (`group.uz.fokus.app`) ni yoqing, birinchisiga yana **Sign in with Apple** ni.
 2. **Family Controls (Distribution)** ruxsatini Apple'dan so'rang: https://developer.apple.com/contact/request/family-controls-distribution. So'rovni uchala App ID uchun alohida yuboring. Javob bir necha hafta cho'zilishi mumkin, shuning uchun bu ishni birinchi bo'lib boshlang.
-3. App Store Connect'da obuna guruhi va yuqoridagi ikkita mahsulotni yarating.
+3. App Store Connect'da obuna guruhi va yuqoridagi to'rtta mahsulotni yarating.
 4. Mac shart emas: `.github/workflows/ios-release.yml` GitHub'dagi macOS'da yig'ib, TestFlight'ga yuklaydi. Kerakli GitHub sirlari:
    - `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`
    - `IOS_DIST_CERT_P12`, `IOS_DIST_CERT_PASSWORD` (base64)
