@@ -36,7 +36,7 @@ Matnlar: `store/listing.md`. Rasmlar: `python tool/make_store.py`.
 
 1. **Tayyor:** uchta App ID (`uz.fokus.app`, `uz.fokus.app.ActivityMonitor`, `uz.fokus.app.ShieldConfiguration`), App Group `group.uz.fokus.app` va Family Controls (Development va Distribution) yoqilgan.
 2. **Tayyor:** App Store Connect'dagi ilova (6854046308), `FOKUS PRO` guruhi va to'rtta tarif (narx, davlatlar, inglizcha nom, tekshiruv rasmi), 1.0.1 sahifasi (iPhone va iPad rasmlari, matn, kategoriya). Tasdiqdan keyin qo'lda chiqariladi.
-3. **Qolgan:** ilovaning o'zi (quyidagi GitHub sirlari kerak; logo ham o'sha bilan keladi), App Privacy, yosh toifasi, Content Rights, tekshiruvchi uchun aloqa va sinov hisobi, pullik ilovalar shartnomasi, bank va soliq (Business bo'limi, faqat hisob egasi).
+3. **Qolgan:** ilovaning o'zi (quyidagi GitHub sirlari kerak; logo ham o'sha bilan keladi), App Privacy javoblarini e'lon qilish (qoralama tayyor), yosh toifasi, Content Rights, tekshiruvchi uchun aloqa va sinov hisobi, pullik ilovalar shartnomasi, bank va soliq (Business bo'limi, faqat hisob egasi).
 4. Mac shart emas: `.github/workflows/ios-release.yml` GitHub'dagi macOS'da yig'ib, TestFlight'ga yuklaydi. Kerakli GitHub sirlari:
    - `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`
    - `IOS_DIST_CERT_P12`, `IOS_DIST_CERT_PASSWORD` (base64)
