@@ -90,6 +90,7 @@ ThemeData themeOf(Palette p) {
   return base.copyWith(
     textTheme: base.textTheme.apply(bodyColor: p.text, displayColor: p.text),
     splashFactory: InkSparkle.splashFactory,
+    textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: p.accent)),
     switchTheme: SwitchThemeData(
       trackColor: WidgetStateProperty.resolveWith(
         (s) => s.contains(WidgetState.selected) ? const Color(0xFF12B881) : p.line,
