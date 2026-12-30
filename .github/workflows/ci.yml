@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+        with: { channel: stable, flutter-version: 3.44.4, cache: true }
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
-        with: { channel: stable, cache: true }
+        with: { channel: stable, flutter-version: 3.44.4, cache: true }
       - run: gem list -i xcodeproj > /dev/null || gem install xcodeproj
       - run: ruby ios/scripts/setup_ios.rb
       - run: flutter pub get
