@@ -1,0 +1,41 @@
+# /etc/nginx/sites-available/fokus.chustone.uz
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name fokus.chustone.uz;
+
+    ssl_certificate /etc/letsencrypt/live/fokus.chustone.uz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/fokus.chustone.uz/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    root /var/www/fokus;
+    index index.html;
+    charset utf-8;
+    server_tokens off;
+    gzip on;
+    gzip_types text/css;
+
+    add_header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location / {
+        try_files $uri $uri.html $uri/ =404;
+    }
+}
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name fokus.chustone.uz;
+
+    # Certificate renewal.
+    location /.well-known/acme-challenge/ {
+        root /var/www/fokus;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
