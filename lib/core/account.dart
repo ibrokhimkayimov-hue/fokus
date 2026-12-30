@@ -119,7 +119,7 @@ class FirebaseAccounts implements AuthService {
 
   @override
   Future<void> signUp(String email, String password) => _run(() async {
-    await _auth.setLanguageCode(language);
+    await _auth.setLanguageCode(languageCode);
     final made = await _auth.createUserWithEmailAndPassword(email: email, password: password);
     try {
       await made.user?.sendEmailVerification();
@@ -138,7 +138,7 @@ class FirebaseAccounts implements AuthService {
 
   @override
   Future<void> sendReset(String email) => _run(() async {
-    await _auth.setLanguageCode(language);
+    await _auth.setLanguageCode(languageCode);
     try {
       await _auth.sendPasswordResetEmail(email: email);
     } on FirebaseAuthException catch (e) {
@@ -149,7 +149,7 @@ class FirebaseAccounts implements AuthService {
 
   @override
   Future<void> sendVerification() => _run(() async {
-    await _auth.setLanguageCode(language);
+    await _auth.setLanguageCode(languageCode);
     await _auth.currentUser?.sendEmailVerification();
     return true;
   });

@@ -55,6 +55,7 @@ void main() {
   for (final (lang, theme, size, text) in const [
     ('uz', 'dark', Size(390, 844), 1.0),
     ('ru', 'light', Size(320, 640), 1.0),
+    ('uz-Cyrl', 'dark', Size(320, 640), 1.0),
     ('ru', 'dark', Size(360, 740), 1.6),
   ]) {
     testWidgets('account screens fit: $lang ${size.width} x$text', (tester) async {

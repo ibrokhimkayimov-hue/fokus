@@ -201,8 +201,14 @@ class _PlanEditorState extends State<PlanEditor> {
 
   Future<void> _pickTime(bool start) async {
     final now = start ? _start : _end;
+    final words = MaterialLocalizations.of(context);
     final picked = await showTimePicker(
       context: context,
+      helpText: inScript(words.timePickerDialHelpText),
+      cancelText: t('cancel'),
+      confirmText: t('choose'),
+      hourLabelText: inScript(words.timePickerHourLabel),
+      minuteLabelText: inScript(words.timePickerMinuteLabel),
       initialTime: TimeOfDay(hour: now ~/ 60 % 24, minute: now % 60),
       builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
     );

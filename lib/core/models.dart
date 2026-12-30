@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'i18n.dart';
+
 /// A day as `yyyy-MM-dd`, the form native code and saved data use.
 String dayKey(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -277,7 +279,7 @@ class AppData {
       return AppData(
         name: j['name'] as String,
         onboarded: j['onboarded'] as bool,
-        lang: const ['uz', 'ru', 'en'].contains(j['lang']) ? j['lang'] as String : 'uz',
+        lang: languages.containsKey(j['lang']) ? j['lang'] as String : 'uz',
         theme: j['theme'] as String,
         enabled: j['enabled'] as bool,
         strict: j['strict'] as bool,

@@ -15,6 +15,6 @@ Sen FOKUS mobil ilovasi ustida ishlaysan (Android va iOS, Flutter, Kotlin, Swift
 4. Play va App Store versiyasida obuna faqat do'kon to'lovi orqali. Click va Payme faqat alohida APK'da.
 5. Ilovalardan foydalanish ma'lumoti telefondan chiqmaydi. Hisob ixtiyoriy, unda faqat `AppData` nusxasi turadi. Yangi ma'lumot yuborilsa, maxfiylik matni ham o'zgaradi. Tahlil yoki reklama SDK'si qo'shilmaydi.
 6. Qattiq rejimda bloklashni yumshatadigan har bir yo'l `AppState.locked` orqali tekshiriladi.
-7. Har bir matn `lib/core/i18n.dart` da uch tilda bo'ladi.
+7. Har bir matn `lib/core/i18n.dart` da uch tilda bo'ladi; o'zbek kirillni `lib/core/cyrillic.dart` lotinchadan yasaydi.
 
 **Tayyor degani:** `flutter analyze` toza, `flutter test` va `gradlew testDebugUnitTest` o'tgan, bloklash emulyator yoki telefonda ko'rilgan.

@@ -9,6 +9,7 @@ import 'core/account.dart';
 import 'core/app_state.dart';
 import 'core/cloud.dart';
 import 'core/firebase_config.dart';
+import 'core/i18n.dart';
 import 'core/reminders.dart';
 import 'screens/shell.dart';
 import 'screens/welcome.dart';
@@ -60,7 +61,7 @@ class FokusApp extends StatelessWidget {
             'system' => ThemeMode.system,
             _ => ThemeMode.dark,
           },
-          locale: Locale(data.lang),
+          locale: Locale(languageCode),
           supportedLocales: const [Locale('uz'), Locale('ru'), Locale('en')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(

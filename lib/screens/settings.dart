@@ -98,10 +98,10 @@ class PrivacyScreen extends StatelessWidget {
   Widget build(BuildContext context) => AppPage(
     title: t('privacy'),
     child: FutureBuilder(
-      future: rootBundle.loadString('assets/legal/privacy.txt'),
+      future: rootBundle.loadString('assets/legal/privacy${languageCode == 'uz' ? '' : '_$languageCode'}.txt'),
       builder: (context, snap) => ListView(
         padding: EdgeInsets.fromLTRB(20, 8, 20, 28 + MediaQuery.paddingOf(context).bottom),
-        children: [SelectableText(snap.data ?? '', style: TextStyle(fontSize: 16, height: 1.55, color: context.pal.text))],
+        children: [SelectableText(inScript(snap.data ?? ''), style: TextStyle(fontSize: 16, height: 1.55, color: context.pal.text))],
       ),
     ),
   );

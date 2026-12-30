@@ -53,6 +53,8 @@ void main() {
     ('uz', 'dark', Size(390, 844), 1.0),
     ('ru', 'light', Size(320, 640), 1.0),
     ('ru', 'dark', Size(360, 740), 1.6),
+    ('uz-Cyrl', 'dark', Size(320, 640), 1.0),
+    ('uz-Cyrl', 'light', Size(360, 740), 1.6),
     ('en', 'light', Size(820, 1180), 1.0),
   ]) {
     testWidgets('every screen fits: $lang $theme ${size.width} x$text', (tester) async {
@@ -167,7 +169,9 @@ void main() {
 
   test('bundled texts are present', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    expect(await rootBundle.loadString('assets/legal/privacy.txt'), contains('FOKUS'));
+    for (final name in ['privacy', 'privacy_ru', 'privacy_en']) {
+      expect(await rootBundle.loadString('assets/legal/$name.txt'), contains('FOKUS'));
+    }
     expect(await rootBundle.loadString('assets/fonts/OFL.txt'), isNotEmpty);
   });
 }

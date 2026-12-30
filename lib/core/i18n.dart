@@ -1,16 +1,34 @@
-/// `uz`, `ru` or `en`; set by AppState.
+import 'cyrillic.dart';
+
+/// A key of [languages]; set by AppState.
 String language = 'uz';
 
-const languages = {'uz': 'O‘zbekcha', 'ru': 'Русский', 'en': 'English'};
+const languages = {'uz': 'O‘zbekcha', 'uz-Cyrl': 'Ўзбекча', 'ru': 'Русский', 'en': 'English'};
 
 /// The text for [key] in the current [language]; `{name}` parts are filled from [args].
 String t(String key, [Map<String, Object> args = const {}]) {
+  if (language == 'uz-Cyrl') return _fill(_cyrillic[key] ??= _abbreviations[key] ?? toCyrillic(texts[key]?[0] ?? key), args);
   final row = texts[key];
   assert(row != null, 'missing text: $key');
-  var out = row?[const {'uz': 0, 'ru': 1, 'en': 2}[language] ?? 0] ?? key;
-  args.forEach((k, v) => out = out.replaceAll('{$k}', '$v'));
-  return out;
+  return _fill(row?[const {'uz': 0, 'ru': 1, 'en': 2}[language] ?? 0] ?? key, args);
 }
+
+final _cyrillic = <String, String>{};
+
+/// Short forms follow the Cyrillic words, not the Latin letters.
+const _abbreviations = {
+  'days': 'Ду Се Чо Па Жу Ша Як',
+  'months': 'янв фев мар апр май июн июл авг сен окт ноя дек',
+};
+
+String _fill(String text, Map<String, Object> args) =>
+    args.entries.fold(text, (out, e) => out.replaceAll('{${e.key}}', '${e.value}'));
+
+/// A text that comes in Uzbek Latin from elsewhere, in the alphabet the user chose.
+String inScript(String text) => language == 'uz-Cyrl' ? toCyrillic(text) : text;
+
+/// Flutter and Firebase know the language only, not the alphabet.
+String get languageCode => language.split('-').first;
 
 /// `1 soat 25 daqiqa`; anything under a minute is `0 daqiqa`.
 String duration(int ms) {

@@ -218,6 +218,23 @@ void main() {
       });
     });
 
+    test('Uzbek Cyrillic', () {
+      language = 'uz-Cyrl';
+      expect(t('noAccount'), 'Ҳисобингиз йўқми? Рўйхатдан ўтинг');
+      expect(t('blockButton'), 'Бош экранга қайтиш');
+      expect(t('email'), 'Имейл');
+      expect(t('copyAsk'), 'Қайси маълумот қолсин?');
+      expect(t('minutes', {'n': 5}), '5 дақиқа');
+      expect(t('limitFor', {'app': 'Chess'}), 'Chess: кунлик лимит');
+      expect(t('doneBody'), 'Натижангизни FOKUS’да кўринг.');
+      expect(const AppData(lang: 'uz-Cyrl').encode(), contains('uz-Cyrl'));
+      expect(AppData.decode(const AppData(lang: 'uz-Cyrl').encode()).lang, 'uz-Cyrl');
+      final names = RegExp(r'FOKUS|PRO|SMS|Google|Apple|Screen Time|Xiaomi|Oppo|Vivo|\{\w+\}');
+      for (final key in texts.keys) {
+        expect(t(key).replaceAll(names, ''), isNot(matches(RegExp('[a-zA-Z‘]'))), reason: key);
+      }
+    });
+
     test('every key used in the code exists', () {
       final use = RegExp(r"\bt\(\s*'([^'$]+)'");
       for (final file in Directory('lib').listSync(recursive: true).whereType<File>()) {

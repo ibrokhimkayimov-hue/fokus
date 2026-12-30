@@ -18,7 +18,7 @@ Shior: **"Kamroq scroll, ko'proq hayot!"**
 | Statistika | Kun, hafta, oy (PRO). O'tgan haftaga nisbatan foiz |
 | Yutuqlar | 3, 7, 14, 30, 90 kun ketma-ket fokus va "Intizom ustasi" (100 sessiya) |
 | Hisob | Google, Apple (iOS), email. Parolni tiklash, emailni tasdiqlash, chiqish, hisobni o'chirish. Hisobsiz ham ishlaydi |
-| Sozlamalar | Til (o'zbek, rus, ingliz), mavzu, motivatsion xabarlar, zaxira nusxa |
+| Sozlamalar | Til (o'zbek lotin, o'zbek kirill, rus, ingliz), mavzu, motivatsion xabarlar, zaxira nusxa |
 
 Bepul: 3 ta bloklangan ilova, 1 ta kunlik limit, cheksiz sessiya, qattiq rejim, reja. PRO: cheksiz ilova va limit, to'liq detoks, oylik statistika.
 

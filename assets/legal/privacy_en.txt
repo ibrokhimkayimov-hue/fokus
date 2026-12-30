@@ -1,0 +1,31 @@
+FOKUS privacy policy
+Last updated: 30 December 2026
+
+1. Without an account
+You can use FOKUS without an account. Your name, plan, settings and focus history then stay on your phone only.
+
+2. With an account
+You sign up with Google (also Apple on iPhone) or with an email and password. We keep your email address, your name (if there is one) and an account number. We never see your password: Google’s Firebase Authentication service checks it in encrypted form.
+So that nothing is lost when you change phones, your account also keeps: the name you entered, your plan, your settings, your focus history, and the list of apps you chose to block with their limits.
+This data is stored on Google Firebase servers, is encrypted in transit and is used for this purpose only. We do not sell it or give it to advertisers. By the server’s rules, only you can open your data through the app.
+
+3. App usage data (Android)
+If you allow it, FOKUS reads which app is open and how long it was used. This is needed only to close the apps you chose, to count daily limits and to show statistics. This data is never sent off your phone and is not kept in your account. You can withdraw the permission in system settings at any time.
+
+4. Display over other apps (Android)
+This permission is used only to show the FOKUS screen over a closed app. FOKUS does not read text or pictures inside other apps.
+
+5. Screen Time (iOS)
+On iPhone, blocking works through Apple’s Screen Time. Apple does not tell FOKUS the names of the apps you choose.
+
+6. Payments
+Subscriptions are paid through Google Play or the App Store. FOKUS does not see your card details.
+
+7. Backup
+Only you create a backup file, and you choose where to keep it. Android may back up app data to your Google account; you can turn this off in the phone’s settings.
+
+8. Ads and analytics
+FOKUS has no ads and no tracking or analytics tools.
+
+9. Deletion
+You delete your account in the app: Profile, Account, Delete account. The account and all data in it are deleted at once. If you remove the app, the FOKUS data on the phone is deleted too, but the copy in your account stays.
