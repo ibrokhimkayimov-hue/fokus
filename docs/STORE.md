@@ -4,12 +4,14 @@ Ilova identifikatori: `uz.fokus.app` (Android va iOS). Birinchi yuklashdan keyin
 
 ## 1. Obuna mahsulotlari (ikkala do'konda bir xil ID)
 
-| ID | Turi |
-|---|---|
-| `fokus_pro_monthly` | 1 oy, 29 000 so'm |
-| `fokus_pro_3months` | 3 oy, 60 000 so'm |
-| `fokus_pro_6months` | 6 oy, 119 000 so'm |
-| `fokus_pro_yearly` | 1 yil, 199 000 so'm |
+| ID | Google Play | App Store (O'zbekiston, dollarda) |
+|---|---|---|
+| `fokus_pro_monthly` | 1 oy, 29 000 so'm | $2.39 |
+| `fokus_pro_3months` | 3 oy, 60 000 so'm | $4.89 |
+| `fokus_pro_6months` | 6 oy, 119 000 so'm | $9.69 |
+| `fokus_pro_yearly` | 1 yil, 199 000 so'm | $16.00 |
+
+App Store O'zbekistonda so'mni qo'llamaydi, shuning uchun eng yaqin dollar narxi tanlangan (2026-12-30).
 
 Hammasi avtomatik yangilanadi. Narx do'konda belgilanadi. Ilova narxni do'kondan oladi, kodda narx yo'q.
 
@@ -28,9 +30,9 @@ Eslatma: iOS'dagi "Foydalanish shartlari" havolasi Apple'ning standart kelishuvi
 
 ## 3. App Store
 
-1. Apple Developer'da uchta App ID yarating: `uz.fokus.app`, `uz.fokus.app.ActivityMonitor`, `uz.fokus.app.ShieldConfiguration`. Har biriga **Family Controls** va **App Groups** (`group.uz.fokus.app`) ni yoqing, birinchisiga yana **Sign in with Apple** ni.
-2. **Family Controls (Distribution)** ruxsatini Apple'dan so'rang: https://developer.apple.com/contact/request/family-controls-distribution. So'rovni uchala App ID uchun alohida yuboring. Javob bir necha hafta cho'zilishi mumkin, shuning uchun bu ishni birinchi bo'lib boshlang.
-3. App Store Connect'da obuna guruhi va yuqoridagi to'rtta mahsulotni yarating.
+1. **Tayyor:** uchta App ID (`uz.fokus.app`, `uz.fokus.app.ActivityMonitor`, `uz.fokus.app.ShieldConfiguration`), App Group `group.uz.fokus.app` va Family Controls (Development va Distribution) yoqilgan.
+2. **Tayyor:** App Store Connect'dagi ilova (6854046308), `FOKUS PRO` obuna guruhi va to'rtta tarif (narx, davlatlar, inglizcha nom).
+3. **Qolgan:** har bir tarifga tekshiruv uchun ekran rasmi, ilova sahifasi (skrinshotlar, tavsif), pullik ilovalar shartnomasi, bank va soliq ma'lumoti (Business bo'limi, faqat hisob egasi to'ldiradi).
 4. Mac shart emas: `.github/workflows/ios-release.yml` GitHub'dagi macOS'da yig'ib, TestFlight'ga yuklaydi. Kerakli GitHub sirlari:
    - `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`
    - `IOS_DIST_CERT_P12`, `IOS_DIST_CERT_PASSWORD` (base64)
