@@ -1,6 +1,8 @@
-"""Composes Google Play pictures from the app's real screens.
+"""Composes Google Play and App Store pictures from the app's real screens.
 
 Usage: flutter test test/site_shots_test.dart --dart-define=SHOTS=build/shots
+       flutter test test/site_shots_test.dart --dart-define=SHOTS=build/shots_ios --dart-define=IOS=true
+       flutter test test/site_shots_test.dart --dart-define=SHOTS=build/shots_ipad --dart-define=IOS=true --dart-define=IPAD=true
        python tool/make_store.py   (needs Pillow)
 """
 from pathlib import Path
@@ -38,19 +40,28 @@ def wrap(draw, text, face, width):
     return "\n".join(lines)
 
 
-def clean(name, shot):
+# Logical width of each device's shots, and where the invented bits sit on it.
+WIDTH = {"shots": 390, "shots_ios": 430, "shots_ipad": 1032}
+FAKES = {
+    ("shots", "home"): (100, 40, 126, 84),
+    ("shots", "apps"): (10, 469, 380, 628),
+    ("shots_ios", "home"): (100, 40, 126, 84),
+    ("shots_ipad", "home"): (336, 40, 362, 84),
+}
+
+
+def clean(folder, name, shot):
     """The test renderer has no emoji and lists an invented app: both go, in the page's own color beside them."""
-    k = shot.width / 390
-    for screen, box in {"home": (100, 40, 126, 84), "apps": (10, 469, 380, 628)}.items():
-        if screen == name:
-            x0, y0, x1, y1 = (round(v * k) for v in box)
-            strip = shot.crop((x1 + 1, y0, x1 + 2, y1)).resize((x1 - x0, y1 - y0))
-            shot.paste(strip, (x0, y0))
+    box = FAKES.get((folder, name))
+    if box:
+        x0, y0, x1, y1 = (round(v * shot.width / WIDTH[folder]) for v in box)
+        strip = shot.crop((x1 + 1, y0, x1 + 2, y1)).resize((x1 - x0, y1 - y0))
+        shot.paste(strip, (x0, y0))
     return shot
 
 
-def phone(name, width):
-    shot = clean(name, Image.open(ROOT / f"build/shots/{name}.png").convert("RGB"))
+def phone(name, width, folder="shots"):
+    shot = clean(folder, name, Image.open(ROOT / f"build/{folder}/{name}.png").convert("RGB"))
     shot = shot.resize((width, round(shot.height * width / shot.width)), Image.LANCZOS)
     edge = 14
     out = Image.new("RGBA", (width + 2 * edge, shot.height + 2 * edge))
@@ -61,14 +72,24 @@ def phone(name, width):
     return out
 
 
-for i, (name, title) in enumerate(SHOTS.items(), 1):
-    page = canvas(1080, 1920)
-    d = ImageDraw.Draw(page)
-    face = font(76)
-    d.multiline_text((80, 110), wrap(d, title, face, 920), font=face, fill="white", spacing=14)
-    body = phone(name, 820)
-    page.paste(body, ((1080 - body.width) // 2, 400), body)
-    page.save(ROOT / f"store/play-{i}-{name}.png", optimize=True)
+def pages(prefix, size, face_size, top, width, folder):
+    w, h = size
+    for i, (name, title) in enumerate(SHOTS.items(), 1):
+        page = canvas(w, h)
+        d = ImageDraw.Draw(page)
+        face = font(face_size)
+        d.multiline_text((80, 110), wrap(d, title, face, w - 160), font=face, fill="white", spacing=14)
+        body = phone(name, width, folder)
+        page.paste(body, ((w - body.width) // 2, top), body)
+        page.save(ROOT / f"store/{prefix}-{i}-{name}.png", optimize=True)
+
+
+pages("play", (1080, 1920), 76, 400, 820, "shots")
+# 1206x2622 is the 6.3-inch iPhone, the size App Store Connect asks for first; it scales the rest.
+pages("ios", (1206, 2622), 90, 420, 980, "shots_ios")
+pages("ipad", (2064, 2752), 112, 440, 1640, "shots_ipad")
+# Apple's review asks for the page where the subscription is bought.
+Image.open(ROOT / "build/shots_ios/paywall.png").convert("RGB").save(ROOT / "store/ios-review-paywall.png", optimize=True)
 
 banner = canvas(1024, 500)
 d = ImageDraw.Draw(banner)

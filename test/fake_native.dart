@@ -5,13 +5,15 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Stands in for MainActivity.kt: remembers the calls and answers with [session] and friends.
 class FakeNative {
-  FakeNative() {
+  FakeNative({this.ios = false}) {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('uz.fokus/blocker'),
       _handle,
     );
   }
 
+  /// Answers like BlockerChannel.swift: Screen Time permission, picker counts, no usage numbers.
+  final bool ios;
   final calls = <String>[];
   Map<String, dynamic>? session;
   Map<String, dynamic> config = {};
@@ -26,7 +28,7 @@ class FakeNative {
     calls.add(call.method);
     switch (call.method) {
       case 'permissions':
-        return {'usage': granted, 'overlay': granted, 'notifications': granted};
+        return {'usage': granted, 'overlay': granted, 'notifications': granted, if (ios) 'screenTime': granted};
       case 'applyConfig':
         config = jsonDecode((call.arguments as Map)['config'] as String) as Map<String, dynamic>;
       case 'startSession':
@@ -43,6 +45,8 @@ class FakeNative {
         final answer = {'session': session, 'exhausted': exhausted};
         await stateGate;
         return answer;
+      case 'selections':
+        return {'blocked': 3, 'limited': 1, 'allowed': 0};
       case 'apps':
         return [
           {'id': 'com.instagram.android', 'name': 'Instagram', 'category': 'social'},
@@ -52,6 +56,7 @@ class FakeNative {
           {'id': 'com.bank', 'name': 'Bank', 'category': 'other'},
         ];
       case 'usage':
+        if (ios) return null;
         final now = DateTime.now();
         return {
           'days': [
