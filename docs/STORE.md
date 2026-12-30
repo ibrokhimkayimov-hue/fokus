@@ -28,11 +28,15 @@ Hammasi avtomatik yangilanadi. Narx do'konda belgilanadi. Ilova narxni do'kondan
 
 Eslatma: iOS'dagi "Foydalanish shartlari" havolasi Apple'ning standart kelishuviga olib boradi.
 
+**Holat (2026-12-30):** 1.0.0 ichki sinovda. Do'kon sahifasi (logo, banner, rasmlar, inglizcha va ruscha matn), kategoriya, aloqa va anketalarning bir qismi tayyor. Play do'kon sahifasida o'zbek tili yo'q. Qolgan: 1.0.1 AAB, Sign in details (sinov hisobi), shundan keyin Target audience (13+) va Data safety'ni saqlash, Content ratings (IARC shartlari), trader holati, foreground service videosi, do'kon sahifasidagi "AI asset declaration".
+
+Matnlar: `store/listing.md`. Rasmlar: `python tool/make_store.py`.
+
 ## 3. App Store
 
 1. **Tayyor:** uchta App ID (`uz.fokus.app`, `uz.fokus.app.ActivityMonitor`, `uz.fokus.app.ShieldConfiguration`), App Group `group.uz.fokus.app` va Family Controls (Development va Distribution) yoqilgan.
-2. **Tayyor:** App Store Connect'dagi ilova (6854046308), `FOKUS PRO` obuna guruhi va to'rtta tarif (narx, davlatlar, inglizcha nom).
-3. **Qolgan:** har bir tarifga tekshiruv uchun ekran rasmi, ilova sahifasi (skrinshotlar, tavsif), pullik ilovalar shartnomasi, bank va soliq ma'lumoti (Business bo'limi, faqat hisob egasi to'ldiradi).
+2. **Tayyor:** App Store Connect'dagi ilova (6854046308), `FOKUS PRO` guruhi va to'rtta tarif (narx, davlatlar, inglizcha nom, tekshiruv rasmi), 1.0.1 sahifasi (iPhone va iPad rasmlari, matn, kategoriya). Tasdiqdan keyin qo'lda chiqariladi.
+3. **Qolgan:** ilovaning o'zi (quyidagi GitHub sirlari kerak; logo ham o'sha bilan keladi), App Privacy, yosh toifasi, Content Rights, tekshiruvchi uchun aloqa va sinov hisobi, pullik ilovalar shartnomasi, bank va soliq (Business bo'limi, faqat hisob egasi).
 4. Mac shart emas: `.github/workflows/ios-release.yml` GitHub'dagi macOS'da yig'ib, TestFlight'ga yuklaydi. Kerakli GitHub sirlari:
    - `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, `APP_STORE_CONNECT_KEY_P8`
    - `IOS_DIST_CERT_P12`, `IOS_DIST_CERT_PASSWORD` (base64)
