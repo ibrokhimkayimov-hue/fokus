@@ -22,6 +22,14 @@ class ProfileScreen extends StatelessWidget {
     await guarded(context, () => app.update(app.data.copyWith(name: name.trim())));
   }
 
+  static String _giftText(AppState app) {
+    final until = DateTime.fromMillisecondsSinceEpoch(app.cloud!.giftUntil);
+    // The panel's gift for good is a hundred years long.
+    if (until.year > DateTime.now().year + 50) return t('proGift');
+    String two(int n) => '$n'.padLeft(2, '0');
+    return t('proGiftUntil', {'date': '${two(until.day)}.${two(until.month)}.${until.year}'});
+  }
+
   static Future<void> _manage(BuildContext context) => guarded(context, () async {
     final url = isIos
         ? Uri.parse('https://apps.apple.com/account/subscriptions')
@@ -59,13 +67,13 @@ class ProfileScreen extends StatelessWidget {
           const AccountPanel(),
           Panel(
             border: amber.withValues(alpha: 0.6),
-            onTap: () => app.pro ? _manage(context) : openPaywall(context),
+            onTap: app.gifted ? null : () => app.pro ? _manage(context) : openPaywall(context),
             child: Line(
               icon: Icons.workspace_premium_rounded,
               color: context.pal.dark ? amber : const Color(0xFF9A6200),
               title: t('proTitle'),
-              subtitle: t(app.pro ? 'proActive' : 'proTeaser'),
-              trailing: const Chevron(),
+              subtitle: app.gifted ? _giftText(app) : t(app.pro ? 'proActive' : 'proTeaser'),
+              trailing: app.gifted ? null : const Chevron(),
             ),
           ),
           const SizedBox(height: 12),

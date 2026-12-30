@@ -11,6 +11,13 @@ const MAX_FAILS_PER_IP = 5;
 const MAX_FAILS_TOTAL = 60; // someone trying from many addresses
 const MAX_BODY = 4096;
 
+/** Months of PRO that can be given; 0 takes a gift back. */
+const GIFTS = [0, 1, 3, 6, 12, 1200];
+
+export function giftEnd(months, from = new Date()) {
+  return months && new Date(from).setMonth(from.getMonth() + months);
+}
+
 export const hashPassword = (password, salt = randomBytes(16).toString('hex')) =>
   `${salt}:${scryptSync(password, salt, 64).toString('hex')}`;
 
@@ -31,6 +38,7 @@ export const toUser = (u) => ({
   blocked: u.disabled ?? false,
   created: Number(u.createdAt) || 0,
   seen: Math.max(Number(u.lastLoginAt) || 0, Date.parse(u.lastRefreshAt ?? '') || 0),
+  pro: JSON.parse(u.customAttributes || '{}').proUntil ?? 0,
   providers: (u.providerUserInfo ?? []).map((p) => p.providerId),
 });
 
@@ -84,6 +92,8 @@ export function firebase(key, fetcher = fetch) {
       return all;
     },
     block: (id, blocked) => call('POST', `${auth}:update`, { localId: id, disableUser: blocked }),
+    /** The app reads this from the account's signed token; the user cannot change it. */
+    gift: (id, until) => call('POST', `${auth}:update`, { localId: id, customAttributes: JSON.stringify(until ? { proUntil: until } : {}) }),
     resetPassword: (email) => call('POST', `${auth}:sendOobCode`, { requestType: 'PASSWORD_RESET', email }),
     /** The data first: without the account nobody could find it again. */
     async remove(id) {
@@ -150,7 +160,10 @@ export function adminServer({ login, hash, store }) {
       await store.resetPassword(body.email);
     } else {
       if (!/^[\w-]{1,128}$/.test(body.id ?? '')) return send(400, { error: 'bad' });
-      if (name === 'delete') await store.remove(body.id);
+      if (name === 'gift') {
+        if (!GIFTS.includes(body.months)) return send(400, { error: 'bad' });
+        await store.gift(body.id, giftEnd(body.months));
+      } else if (name === 'delete') await store.remove(body.id);
       else await store.block(body.id, name === 'block');
     }
     console.log(`${name} ${body.id ?? ''}`);
@@ -171,7 +184,7 @@ export function adminServer({ login, hash, store }) {
     if (req.method === 'GET' && path === '/admin/api/users') {
       return signedIn(req) ? send(200, await store.users()) : send(401, { error: 'signin' });
     }
-    const name = /^\/admin\/api\/(login|logout|block|unblock|delete|reset)$/.exec(path)?.[1];
+    const name = /^\/admin\/api\/(login|logout|block|unblock|delete|reset|gift)$/.exec(path)?.[1];
     if (req.method !== 'POST' || !name) return send(404, { error: 'none' });
     // A foreign page cannot send this type without asking first, on top of the SameSite cookie.
     if (req.headers['content-type'] !== 'application/json') return send(415, { error: 'bad' });

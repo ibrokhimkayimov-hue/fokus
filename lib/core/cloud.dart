@@ -93,7 +93,7 @@ enum CloudStatus { saved, saving, waiting }
 class CloudSync extends ChangeNotifier {
   CloudSync(this._prefs, this.auth, this._store);
 
-  static const _uidKey = 'cloud.uid', _versionKey = 'cloud.version', _dirtyKey = 'cloud.dirty';
+  static const _uidKey = 'cloud.uid', _versionKey = 'cloud.version', _dirtyKey = 'cloud.dirty', _giftKey = 'cloud.gift';
 
   /// Whose data is on the phone; stays after a sign-out.
   static const _ownerKey = 'cloud.owner';
@@ -117,6 +117,8 @@ class CloudSync extends ChangeNotifier {
   Future<void> _last = Future.value();
 
   Account? get account => auth.current;
+  /// Until when PRO is a gift, in ms since 1970.
+  int get giftUntil => account == null ? 0 : _prefs.getInt(_giftKey) ?? 0;
   bool get _dirty => _prefs.getBool(_dirtyKey) ?? false;
 
   @override
@@ -132,7 +134,7 @@ class CloudSync extends ChangeNotifier {
     unawaited(_prefs.setBool(_dirtyKey, true));
     _timer?.cancel();
     if (account == null) return;
-    _timer = Timer(_delay, () => unawaited(sync()));
+    _timer = Timer(_delay, () => unawaited(_inTurn(_sync)));
   }
 
   /// One thing at a time, so that a sync never overlaps a sign-out, a deletion or another account.
@@ -143,7 +145,20 @@ class CloudSync extends ChangeNotifier {
   }
 
   /// Brings phone and account together. Never throws: without internet it waits for the next chance.
-  Future<void> sync() => _inTurn(_sync);
+  Future<void> sync() => _inTurn(() async {
+    await _sync();
+    await _readGift();
+  });
+
+  Future<void> _readGift() async {
+    if (account == null) return;
+    try {
+      await _prefs.setInt(_giftKey, await auth.giftUntil());
+      notifyListeners();
+    } on AuthFailure catch (e) {
+      debugPrint('gift: $e'); // the last known one stays
+    }
+  }
 
   Future<void> _sync() async {
     _timer?.cancel();
@@ -261,7 +276,7 @@ class CloudSync extends ChangeNotifier {
     _timer?.cancel();
     conflict = null;
     status = CloudStatus.saved;
-    for (final key in const [_uidKey, _versionKey, _dirtyKey]) {
+    for (final key in const [_uidKey, _versionKey, _dirtyKey, _giftKey]) {
       await _prefs.remove(key);
     }
     notifyListeners();

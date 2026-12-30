@@ -24,13 +24,14 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
         _prefs.setString('$_dataKey.broken', saved);
       }
     }
-    pro = _prefs.getBool(_proKey) ?? false;
+    _bought = _prefs.getBool(_proKey) ?? false;
     language = data.lang;
     cloud
       ?..local = _forCloud
       ..localIsEmpty = _nothingToLose
       ..restore = _fromCloud
-      ..addListener(notifyListeners);
+      ..addListener(_accountChanged);
+    pro = _bought || gifted;
   }
 
   static const _dataKey = 'data';
@@ -48,7 +49,13 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   final purchaseFailed = ValueNotifier(0);
 
   AppData data = const AppData();
+
+  /// From the store or as a gift; see [_applyPro].
   bool pro = false;
+  bool _bought = false;
+
+  /// PRO comes from the administrator and not from a subscription.
+  bool get gifted => !_bought && (cloud?.giftUntil ?? 0) > DateTime.now().millisecondsSinceEpoch;
   Permissions permissions = const Permissions();
   NativeSession? session;
   Set<String> exhausted = const {};
@@ -87,6 +94,7 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed) return;
     unawaited(sync());
+    _applyPro(); // a gift may have run out
     if (billing.started) unawaited(billing.refresh());
     unawaited(cloud?.sync());
   }
@@ -188,9 +196,22 @@ class AppState extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void setPro(bool value) {
-    if (value == pro) return;
-    pro = value;
+    if (value == _bought) return;
+    _bought = value;
     unawaited(_prefs.setBool(_proKey, value));
+    _applyPro();
+    notifyListeners();
+  }
+
+  void _accountChanged() {
+    _applyPro();
+    notifyListeners();
+  }
+
+  void _applyPro() {
+    final next = _bought || gifted;
+    if (next == pro) return;
+    pro = next;
     unawaited(_pushConfig());
     notifyListeners();
   }

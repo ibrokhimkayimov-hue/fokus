@@ -40,6 +40,9 @@ class FakeAuth implements AuthService {
   Future<void> reload() async => _call('reload');
   @override
   Future<String?> token() async => 'token';
+  int gift = 0;
+  @override
+  Future<int> giftUntil() async => gift;
   @override
   Future<void> signOut() async {
     _call('signOut');

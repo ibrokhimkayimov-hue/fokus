@@ -226,4 +226,37 @@ void main() {
       expect(texts, contains(failureKey(code)));
     }
   });
+
+  test('a gift opens PRO, and goes when it is taken back or on signing out', () async {
+    auth
+      ..current = someone
+      ..gift = DateTime.now().add(const Duration(days: 30)).millisecondsSinceEpoch;
+    final app = await open(mine);
+    await cloud.sync();
+    expect(app.pro && app.gifted, isTrue);
+
+    app.setPro(true); // also bought: the subscription is what the profile shows
+    expect(app.pro && !app.gifted, isTrue);
+    app.setPro(false);
+    expect(app.pro, isTrue);
+
+    auth.gift = 0;
+    await cloud.sync();
+    expect(app.pro, isFalse);
+
+    auth.gift = DateTime.now().add(const Duration(days: 1)).millisecondsSinceEpoch;
+    await cloud.sync();
+    expect(app.pro, isTrue);
+    await cloud.signOut();
+    expect(app.pro, isFalse);
+  });
+
+  test('a gift that has run out does not open PRO', () async {
+    auth
+      ..current = someone
+      ..gift = DateTime.now().millisecondsSinceEpoch - 1;
+    final app = await open(mine);
+    await cloud.sync();
+    expect(app.pro, isFalse);
+  });
 }

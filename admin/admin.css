@@ -43,6 +43,8 @@ td { font-variant-numeric: tabular-nums; }
 td strong, td small { display: block; max-width: 320px; overflow: hidden; text-overflow: ellipsis; }
 td small { color: var(--muted); font-size: 14px; }
 .tag { font-size: 13px; color: #ffd48a; }
+.tag.good { color: var(--mint); }
+.tag + .tag { margin-left: 8px; }
 .tag.bad { color: #ffa3ad; }
 .actions { text-align: right; }
 .actions button { font-size: 14px; padding: 0 12px; margin-left: 6px; }
@@ -51,10 +53,13 @@ td small { color: var(--muted); font-size: 14px; }
 .note { margin-top: 34px; font-size: 15px; }
 dialog { margin: auto; width: min(460px, 100% - 32px); padding: 26px; border: 1px solid #5a60a0; border-radius: 22px; background: var(--card); color: #fff; }
 dialog::backdrop { background: #05071acc; }
+dialog label { margin-top: 18px; }
 dialog h2 { font-size: 23px; margin-bottom: 10px; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 24px; }
 
 @media (max-width: 760px) {
+  .bar { gap: 6px; }
+  .bar button { padding: 0 12px; }
   .scroll { overflow: visible; }
   thead { display: none; }
   tr { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }

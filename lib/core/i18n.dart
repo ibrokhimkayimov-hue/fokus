@@ -322,6 +322,8 @@ const texts = <String, List<String>>{
   'streak': ['Ketma-ketlik', 'Серия', 'Streak'],
   'proTitle': ['FOKUS PRO', 'FOKUS PRO', 'FOKUS PRO'],
   'proActive': ['PRO faol. Obunani boshqarish', 'PRO активен. Управлять подпиской', 'PRO is active. Manage subscription'],
+  'proGift': ['Sizga sovg‘a qilingan', 'Вам подарили PRO', 'A gift for you'],
+  'proGiftUntil': ['Sizga {date} gacha sovg‘a qilingan', 'Вам подарили PRO до {date}', 'A gift for you until {date}'],
   'proTeaser': ['Cheksiz ilova, limit va to‘liq detoks', 'Без ограничений и с полным детоксом', 'Unlimited apps, limits and full detox'],
   'proHead': ['Chalg‘ituvchilarni butunlay yoping', 'Закройте всё, что отвлекает', 'Shut out every distraction'],
   'pro1': ['Cheksiz ilovani bloklash', 'Блокировка без ограничений', 'Block as many apps as you like'],

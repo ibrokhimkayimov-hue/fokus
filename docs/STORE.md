@@ -54,9 +54,10 @@ Xavfsiz yo'l: saytdan tarqatiladigan alohida APK (`flavor`), Click/Payme va obun
 
 ## 6. Boshqaruv paneli
 
-`https://fokus.chustone.uz/admin`: hisoblar soni, 30 kunlik o'sish, qidirish, bloklash, parolni tiklash xati, o'chirish, CSV. Kod: `admin/`, sinov: `node --test admin/server.test.mjs`.
+`https://fokus.chustone.uz/admin`: hisoblar soni, 30 kunlik o'sish, qidirish, PRO sovg'a qilish, bloklash, parolni tiklash xati, o'chirish, CSV. Kod: `admin/`, sinov: `node --test admin/server.test.mjs`.
 
 - Serverda: `/opt/fokus-admin` (kod), `/etc/fokus-admin` (login, parol xeshi, Firebase kaliti; faqat root o'qiydi), xizmat `fokus-admin` (`deploy/fokus-admin.service`).
 - Yangilash: `scp admin/{server.mjs,index.html,app.js,admin.css} root@SERVER:/opt/fokus-admin/`, keyin `systemctl restart fokus-admin`.
 - Parolni almashtirish (serverda): `cd /opt/fokus-admin && read -rs P && printf %s "$P" | node server.mjs hash`, natijani `/etc/fokus-admin/env` dagi `ADMIN_HASH=` ga yozib, xizmatni qayta ishga tushiring.
+- PRO sovg'a: muddat Firebase hisobining `proUntil` belgisiga yoziladi, ilova (1.0.1 dan) ochilganda yoki qayta ko'ringanda o'qiydi. Hisobi yo'q odamga sovg'a qilib bo'lmaydi.
 - Tushum va obunalar panelda yo'q, ular Play Console va App Store Connect'da.

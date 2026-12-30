@@ -42,6 +42,7 @@
         <option value="all">Hammasi</option>
         <option value="active">7 kunda faol</option>
         <option value="new">7 kunda qo‘shilgan</option>
+        <option value="pro">PRO sovg‘a qilingan</option>
         <option value="blocked">Bloklangan</option>
       </select>
       <button id="export">CSV yuklab olish</button>
@@ -64,6 +65,16 @@
 <dialog id="ask">
   <h2 id="askTitle"></h2>
   <p id="askText"></p>
+  <label id="askLength" hidden>Muddati
+    <select id="months">
+      <option value="1">1 oy</option>
+      <option value="3">3 oy</option>
+      <option value="6">6 oy</option>
+      <option value="12">1 yil</option>
+      <option value="1200">Doimiy</option>
+      <option value="0">Sovg‘ani bekor qilish</option>
+    </select>
+  </label>
   <div class="buttons"><button id="askNo">Bekor qilish</button><button id="askYes"></button></div>
 </dialog>
 <script src="/admin/app.js" type="module"></script>

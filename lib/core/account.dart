@@ -47,6 +47,9 @@ abstract interface class AuthService {
 
   /// The proof for the server's data rules.
   Future<String?> token();
+
+  /// Until when the administrator gave this account PRO, in ms since 1970; 0 for no gift. Asks the server.
+  Future<int> giftUntil();
   Future<void> signOut();
 
   /// Confirms who is holding the phone; [password] for accounts that have one.
@@ -162,6 +165,17 @@ class FirebaseAccounts implements AuthService {
 
   @override
   Future<String?> token() async => _auth.currentUser?.getIdToken();
+
+  @override
+  Future<int> giftUntil() async {
+    var until = 0;
+    await _run(() async {
+      final signed = await _auth.currentUser?.getIdTokenResult(true);
+      until = (signed?.claims?['proUntil'] as num?)?.toInt() ?? 0;
+      return true;
+    });
+    return until;
+  }
 
   @override
   Future<void> signOut() => _run(() async {

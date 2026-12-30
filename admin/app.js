@@ -12,6 +12,8 @@ const date = (ms) => {
   const d = new Date(ms);
   return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
 };
+/** Gifts of a hundred years are shown as lasting for good. */
+const giftText = (ms) => (ms > Date.now() + 36500 * DAY / 2 ? 'PRO sovg‘a, doimiy' : `PRO sovg‘a, ${date(ms)} gacha`);
 const midnight = () => new Date().setHours(0, 0, 0, 0);
 
 async function api(name, body) {
@@ -58,6 +60,7 @@ function drawNumbers() {
     ['Bugun qo‘shilgan', count((u) => u.created >= midnight())],
     ['7 kunda qo‘shilgan', count((u) => u.created >= week)],
     ['7 kunda faol', count((u) => u.seen >= week)],
+    ['PRO sovg‘a qilingan', count((u) => u.pro > Date.now())],
     ['Bloklangan', count((u) => u.blocked)],
   ];
   $('numbers').replaceChildren(...numbers.map(([label, n]) => {
@@ -94,6 +97,7 @@ function found() {
   const week = Date.now() - 7 * DAY;
   const test = {
     all: () => true, active: (u) => u.seen >= week, new: (u) => u.created >= week, blocked: (u) => u.blocked,
+    pro: (u) => u.pro > Date.now(),
   }[$('filter').value];
   return users.filter((u) => test(u) && `${u.email} ${u.name} ${u.id}`.toLowerCase().includes(text));
 }
@@ -111,6 +115,7 @@ function row(u) {
   who.append(make('strong', u.email || 'Emailsiz'), make('small', u.name || u.id));
   if (u.blocked) who.append(make('span', 'Bloklangan', 'tag bad'));
   else if (u.email && !u.verified) who.append(make('span', 'Email tasdiqlanmagan', 'tag'));
+  if (u.pro > Date.now()) who.append(make('span', giftText(u.pro), 'tag good'));
   const actions = make('td', '', 'actions');
   const button = (text, run, cls) => {
     const b = make('button', text, cls);
@@ -118,6 +123,11 @@ function row(u) {
     b.onclick = run;
     actions.append(b);
   };
+  button('PRO sovg‘a', () => ask({
+    title: 'PRO sovg‘a qilinsinmi?', length: true, yes: 'Saqlash', done: 'Saqlandi. Ilova qayta ochilganda kuchga kiradi.',
+    text: `${u.email || u.id}: PRO bugundan boshlab tanlangan muddatga ochiladi. Avvalgi sovg‘a o‘rniga yoziladi.`,
+    run: () => api('gift', { id: u.id, months: Number($('months').value) }),
+  }));
   if (u.email && u.providers.includes('password')) button('Parolni tiklash', () => ask({
     title: 'Parolni tiklash xati yuborilsinmi?', text: `Xat ${u.email} manziliga boradi.`, yes: 'Yuborish',
     done: 'Xat yuborildi.', run: () => api('reset', { email: u.email }),
@@ -136,9 +146,11 @@ function row(u) {
   return tr;
 }
 
-function ask({ title, text, yes, danger, done, run }) {
+function ask({ title, text, yes, danger, length, done, run }) {
   $('askTitle').textContent = title;
   $('askText').textContent = text;
+  $('askLength').hidden = !length;
+  $('months').value = '1';
   $('askYes').textContent = yes;
   $('askYes').className = danger ? 'danger' : 'main';
   $('askYes').disabled = false;
@@ -160,8 +172,8 @@ function ask({ title, text, yes, danger, done, run }) {
 function exportCsv() {
   // A leading quote keeps a spreadsheet from running a name such as =HYPERLINK(…) as a formula.
   const cell = (v) => `"${String(v).replace(/^[=+\-@\t\r]/, "'$&").replaceAll('"', '""')}"`;
-  const lines = [['Email', 'Ism', 'Kirish usuli', 'Ochilgan', 'Oxirgi faollik', 'Bloklangan', 'ID'],
-    ...found().map((u) => [u.email, u.name, u.providers.map((p) => PROVIDERS[p] ?? p).join(' '), date(u.created), date(u.seen), u.blocked ? 'ha' : 'yo‘q', u.id])];
+  const lines = [['Email', 'Ism', 'Kirish usuli', 'Ochilgan', 'Oxirgi faollik', 'PRO sovg‘a', 'Bloklangan', 'ID'],
+    ...found().map((u) => [u.email, u.name, u.providers.map((p) => PROVIDERS[p] ?? p).join(' '), date(u.created), date(u.seen), u.pro > Date.now() ? giftText(u.pro) : '', u.blocked ? 'ha' : 'yo‘q', u.id])];
   const link = make('a');
   link.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.map((l) => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }));
   link.download = 'fokus-foydalanuvchilar.csv';

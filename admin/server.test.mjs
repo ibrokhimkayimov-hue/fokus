@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { generateKeyPairSync } from 'node:crypto';
 import { after, before, test } from 'node:test';
-import { adminServer, firebase, hashPassword, toUser } from './server.mjs';
+import { adminServer, firebase, giftEnd, hashPassword, toUser } from './server.mjs';
 
 const calls = [];
 const store = {
   users: async () => [toUser({ localId: 'u1', email: 'a@b.c', passwordHash: 'secret', createdAt: '5' })],
   block: async (id, blocked) => calls.push(['block', id, blocked]),
   resetPassword: async (email) => calls.push(['reset', email]),
+  gift: async (id, until) => calls.push(['gift', id, until > Date.now() + 27 * 86400000]),
   remove: async (id) => calls.push(['delete', id]),
 };
 const server = adminServer({ login: 'boss', hash: hashPassword('right'), store });
@@ -27,7 +28,7 @@ const signIn = async (ip) => {
 
 test('nothing is served or done without signing in', async () => {
   assert.equal((await fetch(`${base}/api/users`)).status, 401);
-  for (const name of ['block', 'unblock', 'delete', 'reset']) {
+  for (const name of ['block', 'unblock', 'delete', 'reset', 'gift']) {
     assert.equal((await post(name, { id: 'u1', email: 'a@b.c' }, { cookie: 'fokus_admin=guess' })).status, 401);
   }
   assert.deepEqual(calls, []);
@@ -59,8 +60,21 @@ test('a signed-in admin sees accounts without password hashes, acts on them and 
   assert.equal((await fetch(`${base}/api/block`, { method: 'POST', body: '{', headers: { cookie, 'content-type': 'application/json' } })).status, 400);
   assert.equal(calls.length, 4);
 
+  assert.equal((await post('gift', { id: 'u1', months: 1 }, { cookie })).status, 200);
+  assert.equal((await post('gift', { id: 'u1', months: 0 }, { cookie })).status, 200);
+  assert.equal((await post('gift', { id: 'u1', months: 7 }, { cookie })).status, 400);
+  assert.equal((await post('gift', { id: 'u1' }, { cookie })).status, 400);
+  assert.deepEqual(calls.slice(4), [['gift', 'u1', true], ['gift', 'u1', false]]);
+
   await post('logout', {}, { cookie });
   assert.equal((await fetch(`${base}/api/users`, { headers: { cookie } })).status, 401);
+});
+
+test('a gift ends whole months later and is read back from the account', () => {
+  assert.equal(giftEnd(3, new Date(2026, 10, 15)), +new Date(2027, 1, 15));
+  assert.equal(giftEnd(0), 0);
+  assert.equal(toUser({ customAttributes: '{"proUntil":9}' }).pro, 9);
+  assert.equal(toUser({}).pro, 0);
 });
 
 test('Firebase: follows pages, and removes the data before the account', async () => {
